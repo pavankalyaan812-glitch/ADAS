@@ -1,0 +1,304 @@
+{
+ "target_minutes": 11,
+ "slides": [
+  {
+   "id": "title",
+   "type": "title",
+   "name": "Title",
+   "notes": "Introduce the team and the guide, then give the title in one plain sentence: we make an automated-parking car honest about how wrong its pedestrian forecast can be, and cautious about people it cannot see yet. Keep this under 30 seconds."
+  },
+  {
+   "id": "problem",
+   "kicker": "Why this matters",
+   "title": "Parked cars hide pedestrians",
+   "name": "Problem",
+   "bullets": [
+    "Automated parking creeps at 1 to 3 m/s between parked cars. A child or a hurried adult can step out of a gap with under a second of warning.",
+    "A detector gives a box and a velocity. It does not say how wrong the forecast might be, so the car cannot size its caution.",
+    "A fixed safety margin is a guess: too small and the car collides, too large and it never finishes parking.",
+    "We want a margin that comes with a stated miss rate, plus caution about people the sensors cannot see yet."
+   ],
+   "notes": "Set up the tension. Two failure modes: a car that is too bold hits someone, a car that is too timid never parks. Everything that follows is about getting a principled dial between them. About 45 seconds."
+  },
+  {
+   "id": "idea",
+   "kicker": "The idea",
+   "title": "Three parts, one controller",
+   "name": "Idea",
+   "bullets": [
+    "Calibrated risk discs: for each look-ahead from 0.4 s to 2.8 s, a radius learned from the car's own past forecast errors (conformal prediction).",
+    "Adaptive correction (ACI): if the discs miss too often the radius grows, if too rarely it shrinks.",
+    "Occlusion shield: assume a pedestrian may stand in every blind gap beside the path, and cap speed so the car can always stop.",
+    "ADAS layer: emergency braking from time-to-conflict, with warning signals ahead of the brake."
+   ],
+   "flow": [
+    "Sensors",
+    "Kalman tracker",
+    "Learning module*",
+    "Conformal discs*",
+    "Shield + AEB*",
+    "Planner and vehicle"
+   ],
+   "notes": "Walk left to right along the chain. Highlighted blocks are ours. Say that the tracker and planner are standard parts (Kalman filter, Hybrid A*) and the contribution is in the middle. About 1 minute."
+  },
+  {
+   "id": "conformal",
+   "kicker": "In plain words",
+   "title": "How a risk disc gets its size",
+   "name": "Conformal radius",
+   "bullets": [
+    "Record how far each past forecast was off, measured in units of the pedestrian's size.",
+    "Sort the errors and take the value that 95% of them stayed below. That is the radius.",
+    "Do it separately for every look-ahead. Far forecasts are worse, so their discs are bigger.",
+    "Watch the live miss rate and nudge the radius up or down by 0.02 (adaptive conformal inference).",
+    "Measured coverage is {{cov}} against a 95% target: close, not exact, because errors from one walk are correlated."
+   ],
+   "notes": "Use the percentile analogy: if 95 out of 100 past errors were smaller than this number, a disc of that size should contain the pedestrian about 95% of the time. Be upfront that coverage is approximate here. About 1 minute."
+  },
+  {
+   "id": "learning",
+   "kicker": "Model training",
+   "title": "The learning module: which signals help?",
+   "name": "Feature selection",
+   "bullets": [
+    "Each pedestrian has {{nfeat}} measurements: speed, turning, distance to the car, tracker age and so on.",
+    "Shadow-feature stability selection: shuffle a feature to make a decoy. A real feature is kept only if it beats every decoy in at least 70% of resampled rounds.",
+    "Kept {{kept_n}}: {{kept}}. A pure-noise control column was rejected.",
+    "Boosted trees then predict how wrong the simple forecast will be, so discs are small for steady walkers and large for erratic ones.",
+    "On held-out drives the forecast error falls 9 to 15% up to 2.0 s, with no gain at 2.8 s."
+   ],
+   "notes": "Explain the decoy idea with an exam analogy: if a student cannot beat a coin flip on a question, that question is not testing anything. Resampling is by whole drive so no drive is on both sides of a split. Mention the honest part: the gain in closed-loop safety is not clear. About 1 minute 15 seconds."
+  },
+  {
+   "id": "demo",
+   "type": "demo",
+   "kicker": "Live demonstration",
+   "title": "Live 3D front and rear camera demo",
+   "name": "Live demo",
+   "bullets": [
+    "Two cameras on one vehicle render a live 3D parking lot. The analysis reads those frames exactly as it would read a video file.",
+    "Watch for: a person emerging from a hidden gap, the disc growing, the corridor turning amber then red, and the overall advisory changing.",
+    "Switch gear to Reverse and the rear camera becomes primary."
+   ],
+   "notes": "Demo script. 1) Press Start live demo. 2) Say what the two camera panes are. 3) Point at the first person emerging from the gap at about 4 seconds and the BRAKE advisory. 4) Point at the digital-twin view to show the same event from above. 5) Flip Drive to Reverse to show the rear camera taking priority. If WebGL fails, the app falls back to a flat 2D animation; say so. About 2 minutes."
+  },
+  {
+   "id": "results",
+   "type": "results",
+   "kicker": "Benchmark",
+   "title": "Results with erratic pedestrians",
+   "name": "Results",
+   "notes": "Read the left chart first: no assistance collides {{coll_none}} of the time, the full shield about {{coll_shield}}. Then the right chart: the price is time, {{t_shield}} s against {{t_none}} s. Whiskers are 95% confidence intervals from {{n_eps}} paired episodes. About 1 minute."
+  },
+  {
+   "id": "honest",
+   "kicker": "Critical evaluation",
+   "title": "What we found, honestly",
+   "name": "Honest findings",
+   "bullets": [
+    "A tuned fixed 0.8 m margin is as safe and as fast as conformal ({{coll_fixed}} collisions in {{t_fixed}} s). Conformal's value is a calibrated, tunable knob, not dominance.",
+    "The shield removes most remaining collisions ({{coll_shield}}), but parking takes about {{t_shield}} s instead of {{t_fixed}} s.",
+    "The learned module improves forecasts but not clearly closed-loop safety. With 100 episodes, 3% and 4% cannot be told apart.",
+    "Everything is simulated, and the shield's benefit depends on the simulator's rule that pedestrians yield to a slow car."
+   ],
+   "notes": "This slide earns trust with the examiners. Say the uncomfortable results before they ask. The fixed-margin baseline matching conformal is the key one: explain that we tuned it fairly and chose to report it. About 1 minute."
+  },
+  {
+   "id": "studio",
+   "kicker": "Beyond the simulator",
+   "title": "From simulator to camera video",
+   "name": "Video tool",
+   "bullets": [
+    "Upload front and rear camera video, or use the live 3D demo. A detector finds moving people and a Kalman tracker follows them.",
+    "The same conformal discs are drawn in the image and checked against the corridor the car will sweep.",
+    "Ground-plane geometry estimates distance from where a person's feet touch the floor.",
+    "It is an image-plane prototype: fixed camera, flat ground, uncalibrated. It is not a safety system."
+   ],
+   "notes": "Be clear about what is real and what is a prototype. The calibration and tracking logic is the same idea as the simulator, but the geometry is approximate. About 45 seconds."
+  },
+  {
+   "id": "safety",
+   "type": "safety",
+   "kicker": "Driver and occupant safety",
+   "title": "Alarms, drowsiness monitor and SOS",
+   "name": "Safety layer",
+   "bullets": [
+    "One alarm combines front and rear advisories, time to conflict and driver state into five levels, with hysteresis so it never flickers.",
+    "A drowsiness monitor fuses eye closure (PERCLOS), slow blinks, yawns, head nods and face loss, against the driver's own baseline.",
+    "An unacknowledged drowsy driver escalates to CRITICAL, then EMERGENCY, which starts a cancellable 10 s SOS countdown with a map link.",
+    "The risk envelope widens when the driver is tired, and a black box keeps the 30 s before every serious alert.",
+    "Tested on synthetic signals only. Not validated on real drivers and not a certified system."
+   ],
+   "notes": "Show the Safety tab and press Emergency demo: the simulated driver gets drowsy, the level climbs, the SOS countdown appears, then cancel it. Be upfront that the driver is simulated unless the experimental webcam mode is on, thresholds are untested on real drivers, and a browser cannot send a text by itself. Mention that EU rules already require drowsiness warning systems in new cars since July 2024, so this is the right direction, but ours is a prototype. About 60 seconds."
+  },
+  {
+   "id": "novelty",
+   "kicker": "Contributions",
+   "title": "Contributions and novelty status",
+   "name": "Contributions",
+   "bullets": [
+    "Per-horizon conformal radii with adaptive correction inside a closed-loop parking controller.",
+    "An occlusion shield that places phantom pedestrians at blind gaps.",
+    "Shadow-feature stability selection grouped by drive, with an effect floor and a validation gate.",
+    "Open, dependency-light code: numpy and matplotlib, 36 tests, one-command reproduction, a 3D viewer and this Studio app.",
+    "Novelty is not confirmed. Related work includes arXiv 2507.03515, 2310.05921 and 2210.10254; a full literature search is needed before claiming it."
+   ],
+   "notes": "State the contributions as a combination, not as three inventions. Say plainly that a complete literature search is still needed. About 45 seconds."
+  },
+  {
+   "id": "next",
+   "kicker": "Next steps",
+   "title": "Where this goes next",
+   "name": "Future work",
+   "bullets": [
+    "Validate in CARLA or on real parking logs.",
+    "Replace the motion detector with a trained person detector and calibrated cameras.",
+    "Use map priors so phantom pedestrians appear only where gaps exist, recovering speed.",
+    "Learn pedestrian yielding behaviour from data instead of assuming a rule.",
+    "Thank you. Questions?"
+   ],
+   "notes": "Close on the biggest gap, which is real data. Then invite questions and move to the Q&A tab if you want to rehearse. About 30 seconds."
+  }
+ ],
+ "run_of_show": [
+  [
+   "0:00",
+   "Title",
+   "Team, guide, one-sentence summary"
+  ],
+  [
+   "0:30",
+   "Problem",
+   "Hidden pedestrians, margins as guesses"
+  ],
+  [
+   "1:15",
+   "Idea",
+   "Walk the pipeline, point at the highlighted blocks"
+  ],
+  [
+   "2:15",
+   "Conformal radius",
+   "Percentile analogy, approximate coverage"
+  ],
+  [
+   "3:15",
+   "Feature selection",
+   "Decoy features, honest closed-loop result"
+  ],
+  [
+   "4:30",
+   "Live demo",
+   "Start the 3D demo, show BRAKE, digital twin, Reverse gear"
+  ],
+  [
+   "6:30",
+   "Safety layer",
+   "Open Safety tab, Emergency demo, cancel the SOS, state the limits"
+  ],
+  [
+   "7:30",
+   "Results",
+   "Collision and time charts, confidence intervals"
+  ],
+  [
+   "8:30",
+   "Honest findings",
+   "Fixed margin matches conformal, shield cost"
+  ],
+  [
+   "9:30",
+   "Video tool and contributions",
+   "Prototype limits, novelty status"
+  ],
+  [
+   "10:30",
+   "Next steps and questions",
+   "CARLA, real data, driver study"
+  ]
+ ],
+ "qa": [
+  {
+   "q": "Why conformal prediction instead of just a bigger fixed margin?",
+   "a": "A tuned fixed margin does as well on collisions and time in our benchmark, and we report that. Conformal adds a stated miss rate that you can read off and tune: choose α and the radius follows from data. It also adapts per look-ahead and per pedestrian. The value is calibration and control, not beating a well-tuned constant."
+  },
+  {
+   "q": "What does the 95% coverage guarantee actually say, and does it hold here?",
+   "a": "Split conformal guarantees at least 1 − α coverage if calibration and test errors are exchangeable. Errors from one walk are correlated, so it is only approximate: we measured 0.91 to 0.96. Adaptive conformal inference gives a long-run average guarantee on the adapted level even without exchangeability."
+  },
+  {
+   "q": "How does adaptive conformal inference work?",
+   "a": "After each forecast matures we check whether the disc missed. The working miss rate α_t is updated by α_t + γ(α − miss). Too many misses lowers α_t and enlarges the disc, too few raises it. We use γ = 0.02."
+  },
+  {
+   "q": "Why shadow features, and why not just use importance scores?",
+   "a": "Importance scores always rank something first, even if every feature is noise. A shuffled decoy of each feature sets the noise level, so a real feature must beat chance. We resample by whole drive, require 70% of rounds, and add a 1% effect floor. A pure-noise control column is rejected, which is our sanity check."
+  },
+  {
+   "q": "What did the learning module gain?",
+   "a": "Held-out forecast error falls 9 to 15% up to 2.0 s and not at 2.8 s. In closed loop the benefit over plain adaptive conformal is not clear: with 100 episodes the collision rates 3% and 4% are not statistically different. We say so."
+  },
+  {
+   "q": "Why is parking about 2.5 times slower with the shield?",
+   "a": "The shield assumes someone may be standing in every blind gap and caps speed so the car can always stop. That is deliberately cautious. It can be tuned, and map priors that mark where gaps really are would recover most of the lost time."
+  },
+  {
+   "q": "Is any of this validated on real data?",
+   "a": "No. The benchmark is a 2D kinematic simulator with scripted pedestrian behaviours, and the video tool is run on synthetic 3D scenes and test clips. Real validation needs CARLA or real parking logs and calibrated cameras."
+  },
+  {
+   "q": "How do you prevent leakage between training and testing?",
+   "a": "All splits are by whole drive with separate seed ranges: training from 20000, calibration from 10000, benchmark from 1000, and 15% of drives held out for accuracy. Calibration data are never used to train the models."
+  },
+  {
+   "q": "What does the shield's result depend on?",
+   "a": "On the simulator's rule that pedestrians yield to a car moving under 1 m/s within 1.5 m. Without that rule the shield's benefit would be smaller, which is why we call it a simulator result."
+  },
+  {
+   "q": "Why a numpy gradient-boosted model and not XGBoost?",
+   "a": "To keep the project dependency-light and exactly reproducible with numpy and matplotlib only, and to write the group-aware selection and cross-fitted difficulty model ourselves. The data are small, so a depth-2 booster is enough. Swapping in a library is straightforward."
+  },
+  {
+   "q": "What is new here compared with existing work?",
+   "a": "The combination: per-horizon conformal radii with adaptive correction in a closed-loop parking controller, an occlusion shield, and drive-grouped shadow selection. We have not completed a literature search, so we do not claim novelty yet. Closest related items we found are arXiv 2507.03515, 2310.05921 and 2210.10254."
+  },
+  {
+   "q": "How does the live 3D demo relate to the Python simulator?",
+   "a": "They are separate. The simulator produces the benchmark numbers. The 3D demo is a rendered scene with scripted pedestrians, used to exercise the video analysis pipeline through front and rear virtual cameras. Distances there come from a flat-ground pinhole model."
+  },
+  {
+   "q": "What are the main threats to validity?",
+   "a": "Simulation only, a single behaviour model, 100 episodes per cell so wide intervals, a tuned baseline chosen after seeing results, and an assumed pedestrian yielding rule."
+  },
+  {
+   "q": "What would you do with another six months?",
+   "a": "Run in CARLA with real sensor noise, replace motion detection with a trained detector and calibrated cameras, learn yielding behaviour from data, and use map priors for the shield."
+  },
+  {
+   "q": "How does the drowsiness detector work, and how accurate is it?",
+   "a": "It computes the eye aspect ratio from face landmarks, learns the driver's own open-eye baseline, then tracks PERCLOS (share of the last minute with eyes closed), slow blinks, yawns, head nods and face loss, fused into a 0 to 100 score. Accuracy on real drivers is unknown: we tested the logic on synthetic traces (no false alarms on 10 alert drivers, micro-sleep flagged at 1 s and 2 s). PERCLOS alone is known to miss some real-world drowsiness, which is why several cues are fused."
+  },
+  {
+   "q": "Can the SOS really send a message to my family?",
+   "a": "A browser cannot send a text silently. The app counts down for 10 s so a false alarm can be cancelled, then opens the phone's messaging app with the text, name, time and map link filled in, and a Call 112 button. Fully automatic delivery needs a server: safety.py has webhook, Twilio and email backends, but only the dry-run backend is tested."
+  },
+  {
+   "q": "Why does a drowsy driver change the pedestrian risk discs?",
+   "a": "A tired driver reacts later, so a margin tuned for an alert driver is too small. We lower the miss rate alpha as the drowsiness score rises (0.05 down to 0.01), which enlarges the conformal radii from the same calibration data. In the benchmark sweep that move costs about 1.5 s of parking time. We did not measure whether it protects real tired drivers."
+  }
+ ],
+ "checklist": [
+  "Fill in team members, guide, college and department under Settings, then Project details.",
+  "Run python -m pytest -q and confirm all tests pass.",
+  "Run the full pipeline once and confirm the numbers on the Results tab still match.",
+  "Rehearse the live demo: Video analysis, Demos, press Space, point at BRAKE and the 3D world.",
+  "Rehearse the talk with the timer in Present mode and cut to the target length.",
+  "Read the Q&A tab aloud once. Be ready to say the uncomfortable results first.",
+  "Test fullscreen (F) on the projector or screen you will use.",
+  "Keep an offline copy of confpark_app.html and confpark_3d.html on a USB drive and on your laptop.",
+  "Have the README, the project report and the Results tab open as backup.",
+  "Decide who answers which question and who drives the demo.",
+  "Open the Safety tab, wait for calibration, run the emergency demo once, and check the volume or mute before presenting.",
+  "Add at least one emergency contact (it is only stored in your browser) so the SOS screen shows real buttons."
+ ]
+}

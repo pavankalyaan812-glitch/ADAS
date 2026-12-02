@@ -1,0 +1,65 @@
+{
+ "baseline_ear": 0.303,
+ "alarm_log": [
+  [
+   35.13,
+   "ADVISORY",
+   "driver",
+   "Early signs of fatigue"
+  ],
+  [
+   65.27,
+   "WARNING",
+   "driver",
+   "Driver drowsy: take a break"
+  ],
+  [
+   73.27,
+   "CRITICAL",
+   "driver",
+   "driver drowsy and not responding for 8 s"
+  ],
+  [
+   80.0,
+   "CRITICAL",
+   "forward",
+   "Front: BRAKE"
+  ],
+  [
+   83.0,
+   "CRITICAL",
+   "driver",
+   "driver drowsy and not responding for 18 s"
+  ],
+  [
+   98.33,
+   "EMERGENCY",
+   "driver",
+   "driver unresponsive for 10 s"
+  ]
+ ],
+ "events": [
+  [
+   98.33333333333333,
+   "SOS countdown started"
+  ],
+  [
+   108.33333333333333,
+   "SOS sent (dry-run)"
+  ]
+ ],
+ "sos_state": "sent",
+ "sos_results": [
+  [
+   "+91-00000-00001",
+   true
+  ],
+  [
+   "+91-00000-00002",
+   true
+  ]
+ ],
+ "sos_text": "SOS from Demo driver. Driver unresponsive, possible medical emergency. Time (demo). Driver state: CRITICAL. Location: https://maps.google.com/?q=13.08270,80.27070 Please call or send help. Emergency number: 112.",
+ "incident_pre_samples": 150,
+ "trip_score": 0.0
+}
